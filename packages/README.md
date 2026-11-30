@@ -120,7 +120,17 @@ version is published by hand, once:
 1. `npm login` with the account that owns the `@merijnslegers` scope.
 2. In the package folder: `npm publish --access public`.
 3. On npmjs.com, in the package's settings under Trusted Publisher, add
-   GitHub Actions with repository `Merijnslegers90/software-factory` and
-   workflow `release.yml`.
+   GitHub Actions with organization or user `Merijnslegers90`, repository
+   `software-factory` and workflow filename `release.yml`. Leave the
+   environment name empty, because `release.yml` uses no GitHub Actions
+   environment, and keep "Allow npm publish" ticked, because the workflow
+   runs `npm publish`. These values cannot be changed later; a wrong one
+   means deleting the connection and making a new one.
 
-From then on the workflow publishes every new version.
+From then on the workflow publishes every new version. Without step 3 the
+publish fails with `404 Not Found - PUT`, as it did for seo 0.1.1.
+
+If npm answers `409 Conflict - Cannot publish over previously staged
+version`, that version is waiting on npmjs.com as a staged publish. Check
+that its provenance names this repo, `release.yml` and a commit on `main`,
+then approve it there; another run of the workflow will not get past it.
