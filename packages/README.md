@@ -112,6 +112,12 @@ publishing, so there is no npm token in GitHub.
 
 A change that can break a project raises the major version.
 
+If npm answers `409 Conflict - Cannot publish over previously staged
+version`, that version is waiting on npmjs.com as a staged publish, and
+another run of the workflow will not get past it. Check that its provenance
+names this repo, `release.yml` and a commit on `main` (the workflow can also
+be started by hand from another branch), then approve it there.
+
 ### The first version of a new package
 
 Trusted publishing can only be set up on a package that exists, so the first
@@ -129,8 +135,3 @@ version is published by hand, once:
 
 From then on the workflow publishes every new version. Without step 3 the
 publish fails with `404 Not Found - PUT`, as it did for seo 0.1.1.
-
-If npm answers `409 Conflict - Cannot publish over previously staged
-version`, that version is waiting on npmjs.com as a staged publish. Check
-that its provenance names this repo, `release.yml` and a commit on `main`,
-then approve it there; another run of the workflow will not get past it.
