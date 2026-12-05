@@ -23,18 +23,17 @@ project of that team.
 
 ## Decision
 
-- **Every product shows its visitor numbers in its admin**, read from Vercel
+- **Every product with an admin shows its visitor numbers there**, read from Vercel
   Web Analytics through `@merijnslegers/analytics`. Vercel stays the only
   source; the numbers are not copied into the database.
-- **A product without an admin still measures.** On a site without a
-  database an admin is optional (F-0017); until it has one, its numbers are
-  read in Vercel's dashboard. This is not a deviation from this decision, and
-  the site gets the screen as soon as it gets an admin.
+- **A product without an admin still measures**, and its numbers are read in
+  Vercel's dashboard. On a site without a database an admin is optional
+  (F-0017); the site gets the screen as soon as it gets an admin.
 - **The package fetches and calculates; the project shows.** The package
   holds the periods, the comparison with the period before, the series per
   day or week and the top lists, and the call to Vercel. The screen, its
-  words and its colours belong to the project, as with the admin login
-  (F-0011).
+  words and its colours belong to the project, built from the shared admin
+  building blocks (F-0020).
 - **The admin is left out of every number**, by `beforeSend` in the root
   layout and again with `excludePaths` when the numbers are read. Visits
   measured before `beforeSend` was in place stay in Vercel for as long as the
@@ -57,6 +56,8 @@ project of that team.
 
 ## Consequences
 
+- On a site without an admin, only whoever has access to the Vercel project
+  sees the numbers, as before this decision.
 - The token is the largest key a product holds: whoever has it can deploy or
   delete any project in the team. That is accepted because it never leaves
   the server, expires after a year and can be revoked in Vercel at once. A
@@ -78,4 +79,5 @@ project of that team.
   `test/rules.test.mjs`) and `src/server.js` (the call to Vercel and the
   hour's cache, with tests in `test/server.test.mjs`).
 - In every product: the three variables in `src/env.ts` and `.env.example`,
-  and a screen in the admin that calls `createAnalytics`.
+  and in its admin the screen `AdminVisitors`, loaded with `loadVisitors`
+  (F-0020).
