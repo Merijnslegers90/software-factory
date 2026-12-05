@@ -26,6 +26,10 @@ project of that team.
 - **Every product shows its visitor numbers in its admin**, read from Vercel
   Web Analytics through `@merijnslegers/analytics`. Vercel stays the only
   source; the numbers are not copied into the database.
+- **A product without an admin still measures.** On a site without a
+  database an admin is optional (F-0017); until it has one, its numbers are
+  read in Vercel's dashboard. This is not a deviation from this decision, and
+  the site gets the screen as soon as it gets an admin.
 - **The package fetches and calculates; the project shows.** The package
   holds the periods, the comparison with the period before, the series per
   day or week and the top lists, and the call to Vercel. The screen, its
