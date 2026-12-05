@@ -44,9 +44,9 @@ starts and named in its `CLAUDE.md`.
 | A site the customer edits                   | A CMS                 | None                     | Optional, HTTP Basic (F-0016) |
 | A product with a shop or business behind it | In code, CMS optional | Its own project (F-0009) | Supabase Auth (F-0016)        |
 
-- **An admin is optional on a site without a database.** It gets one when it
-  has something to show or change there, such as the visitor numbers of
-  F-0015. Its login is HTTP Basic, and it gets no Supabase project only for
+- **An admin is optional on a site without a database.** The owner decides
+  when it gets one, for example to show the visitor numbers of F-0015 or to
+  change something there; until then those numbers are read in Vercel. Its login is HTTP Basic, and it gets no Supabase project only for
   the login. What it can change without a database (content through GitHub,
   Vercel Blob or Edge Config) is a decision of its own.
 - **A product with a database logs in through Supabase Auth.** It gets that
