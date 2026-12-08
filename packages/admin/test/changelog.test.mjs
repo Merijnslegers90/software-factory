@@ -133,10 +133,22 @@ test('Markdown is formatted, and HTML in a description is shown as text, never r
 	assert.equal(markdownToHtml('## Kop\nTekst'), '<p><strong>Kop</strong></p><p>Tekst</p>');
 	assert.equal(
 		markdownToHtml('[ja](/menu) [web](https://x.nl) [nee](javascript:alert(1)) [ook nee](//x.nl)'),
-		'<p><a href="/menu">ja</a> <a href="https://x.nl">web</a> nee ook nee</p>'
+		'<p><a href="/menu">ja</a> <a href="https://x.nl" rel="noreferrer">web</a> nee ook nee</p>'
 	);
-	assert.equal(markdownToHtml('[x](https://x.nl/"onmouseover="a)'), '<p><a href="https://x.nl/&quot;onmouseover=&quot;a">x</a></p>');
+	assert.equal(
+		markdownToHtml('[x](https://x.nl/"onmouseover="a)'),
+		'<p><a href="https://x.nl/&quot;onmouseover=&quot;a" rel="noreferrer">x</a></p>'
+	);
+	// Bold, italics and code never reach into a link's address.
+	assert.equal(markdownToHtml('[x](http://a/`q`)'), '<p><a href="http://a/`q`" rel="noreferrer">x</a></p>');
+	assert.equal(
+		markdownToHtml('_a [x](https://y/_z) b_'),
+		'<p><em>a <a href="https://y/_z" rel="noreferrer">x</a> b</em></p>'
+	);
+	// The placeholder character from a description is dropped, never shown as "undefined".
+	assert.equal(markdownToHtml('a \u00005\u0000 b'), '<p>a 5 b</p>');
 	assert.equal(markdownToHtml('snake_case_name blijft'), '<p>snake_case_name blijft</p>');
+	assert.equal(markdownToHtml('[`code`](/a)'), '<p><a href="/a"><code>code</code></a></p>');
 	assert.equal(markdownToHtml(''), '');
 });
 

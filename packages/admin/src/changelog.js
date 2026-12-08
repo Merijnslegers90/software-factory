@@ -120,20 +120,26 @@ const SAFE_LINK = /^(https?:\/\/|\/(?!\/))/i;
 
 /** Bold, italics, code words and links in one line of escaped text. */
 function inline(text) {
-	const codes = [];
-	// Code first, so nothing inside it is read as Markdown.
-	let html = escape(text).replace(/`([^`]+)`/g, (match, code) => {
-		codes.push(`<code>${code}</code>`);
-		return `\u0000${codes.length - 1}\u0000`;
-	});
+	const kept = [];
+	const keep = (html) => {
+		kept.push(html);
+		return `\u0000${kept.length - 1}\u0000`;
+	};
+	// The placeholder character never comes from a description.
+	let html = escape(text.replaceAll('\u0000', ''));
+	// Links and then code first, so nothing inside them is read as Markdown.
 	html = html
-		.replace(/\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g, (match, label, href) =>
-			SAFE_LINK.test(href) ? `<a href="${href}">${label}</a>` : label
-		)
+		.replace(/\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g, (match, label, href) => {
+			if (!SAFE_LINK.test(href)) return label;
+			// A link off the site does not tell where it came from.
+			const rel = href.startsWith('/') ? '' : ' rel="noreferrer"';
+			return `${keep(`<a href="${href}"${rel}>`)}${label}${keep('</a>')}`;
+		})
+		.replace(/`([^`]+)`/g, (match, code) => keep(`<code>${code}</code>`))
 		.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
 		.replace(/(^|[^\w*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
 		.replace(/(^|[^\w])_([^_\s][^_]*)_(?!\w)/g, '$1<em>$2</em>');
-	return html.replace(/\u0000(\d+)\u0000/g, (match, i) => codes[Number(i)]);
+	return html.replace(/\u0000(\d+)\u0000/g, (match, i) => kept[Number(i)]);
 }
 
 const LIST_ITEM = /^\s*(?:[-*+]|\d+[.)])\s+/;
