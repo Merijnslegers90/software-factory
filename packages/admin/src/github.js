@@ -191,6 +191,32 @@ export function createContentRepo(options) {
 	}
 
 	/**
+	 * The pull requests merged into the base branch, most recently updated
+	 * first: one page of 100, more than a changelog shows (#53). Read only.
+	 */
+	function mergedChanges() {
+		return guarded(async () => {
+			const pulls = await github(
+				'GET',
+				`/pulls?state=closed&base=${encodeURIComponent(base)}&sort=updated&direction=desc&per_page=100`
+			);
+			return {
+				outcome: 'ok',
+				changes: pulls
+					.filter((p) => p.merged_at)
+					.map((p) => ({
+						number: p.number,
+						url: p.html_url,
+						title: p.title,
+						body: p.body ?? '',
+						mergedAt: p.merged_at,
+						labels: (p.labels ?? []).map((label) => label.name)
+					}))
+			};
+		});
+	}
+
+	/**
 	 * Writes the files in one commit on `admin/<key>` and opens a pull request,
 	 * or adds the commit to the open one. `content: null` deletes a file.
 	 */
@@ -273,6 +299,7 @@ export function createContentRepo(options) {
 		readFile,
 		listFiles,
 		openProposals,
+		mergedChanges,
 		propose
 	};
 }

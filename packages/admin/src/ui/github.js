@@ -3,4 +3,5 @@
 export { default as AdminProposals } from './AdminProposals.svelte';
 export { default as AdminContentForm } from './AdminContentForm.svelte';
 export { default as AdminContent } from './AdminContent.svelte';
-export { PROPOSALS_TEXT, FORM_TEXT, CONTENT_TEXT, proposalsTodo } from './text.js';
+export { default as AdminChangelog } from './AdminChangelog.svelte';
+export { PROPOSALS_TEXT, FORM_TEXT, CONTENT_TEXT, CHANGELOG_TEXT, proposalsTodo } from './text.js';

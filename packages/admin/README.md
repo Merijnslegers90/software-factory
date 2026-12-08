@@ -35,8 +35,9 @@ it to silence the warning.
 | `@merijnslegers/admin/github` | `createContentRepo`: content changes through a pull request (F-0018)     | server only   |
 | `@merijnslegers/admin/resize` | `resizeImage` and `resizeFormFiles`                                      | browser       |
 | `@merijnslegers/admin/ui`     | `AdminShell`, `AdminOverview`, `AdminTodo`, `AdminMessage`, `AdminCard`, `AdminField` | Svelte        |
-| `@merijnslegers/admin/github/ui` | `AdminProposals` and the form block `AdminContentForm`                | Svelte        |
-| `@merijnslegers/admin/content-form-server` | `loadContentForm`, `contentFormAction`, `loadProposals`     | server only   |
+| `@merijnslegers/admin/github/ui` | `AdminProposals`, the form block `AdminContentForm`, `AdminContent` and `AdminChangelog` | Svelte        |
+| `@merijnslegers/admin/content-form-server` | `loadContentForm`, `contentFormAction`, `loadProposals`, `defineContent`, `loadChangelog` | server only   |
+| `@merijnslegers/admin/changelog` | The pure rules of the changelog: footer, test sections, opening, Markdown | anywhere      |
 | `@merijnslegers/admin/content-form` | The pure rules of the form: fields, prices, checks                 | anywhere      |
 
 ## Connecting a project
@@ -609,6 +610,44 @@ export const actions = content.actions;
 - The form asks before leaving with changes that are not saved, on this page
   and on a form of its own.
 - Put each path in `allowedPaths` of the content repo.
+
+**The changelog** shows what changed on the site, from the pull requests
+merged into the base branch, newest first (#53). The description is the
+text, so a product writes the opening of a pull request for the people who
+run it. It reads with the same token as the proposals.
+
+```ts
+// src/routes/admin/changelog/+page.server.ts
+import { loadChangelog } from '@merijnslegers/admin/content-form-server';
+import { repo } from '#lib/server/repo';
+
+export const load = async () => ({ changelog: await loadChangelog(repo) });
+```
+
+```svelte
+<h1>Changelog</h1>
+<AdminChangelog data={data.changelog} />
+```
+
+- An entry is the title, the date of the merge and the opening of the
+  description: everything before its first heading, or its first paragraph,
+  cut back to the first paragraph above 600 characters.
+- The footer goes (the robot line, an italic line under a rule,
+  `Co-Authored-By`, `Claude-Session`, a session link), and so do sections
+  under "Gecontroleerd", "Getest", "Checked", "Tested" and the like. Put
+  what the owner must do after the merge under a heading too, or it shows.
+- A pull request with the label `geen-changelog` is left out. Another
+  label: `loadChangelog(repo, { skipLabel: 'intern' })`; none: `''`.
+- At most 30 entries (`max`), from one page of 100 merged pull requests.
+- `details: true` in `loadChangelog` and `details` on the block put the rest
+  of each description behind a toggle; `link` adds a link to the pull
+  request on GitHub. Both are off by default, because the people who run a
+  product usually cannot open a private repo.
+- Markdown in the text (bold, italics, code words, lists, links to the web
+  or the site) is formatted. Everything is escaped first, so HTML in a
+  description shows as text and is never run.
+- Cached ten minutes per server instance. Without the token or the repo it
+  says what is missing and calls nothing; leave the nav item out then.
 
 **Accessible:** every block works by keyboard and on a narrow screen, with
 touch targets of 44 pixels. Put the admin pages in the product's

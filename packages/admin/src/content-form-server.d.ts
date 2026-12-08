@@ -1,4 +1,5 @@
 import type { ContentRepo, GitHubOutcome, Proposal } from './github.js';
+import type { ChangelogEntry } from './changelog.js';
 import type { Field, FieldErrors, Values } from './content-form.js';
 
 export interface ContentFormOptions {
@@ -57,6 +58,28 @@ export interface ProposalsData {
 }
 
 export function loadProposals(repo: ContentRepo): Promise<ProposalsData>;
+
+export interface ChangelogData {
+	outcome: 'ok' | Exclude<GitHubOutcome, 'not-found'>;
+	entries: ChangelogEntry[];
+	missing: string[];
+}
+
+export interface ChangelogOptions {
+	/** A pull request with this label is left out. `geen-changelog` by default. */
+	skipLabel?: string;
+	/** 30 by default. */
+	max?: number;
+	/** Send the rest of each description too, for the toggle. Off by default. */
+	details?: boolean;
+	/** For tests: ten minutes by default. */
+	cacheMs?: number;
+	/** For tests. */
+	now?: () => number;
+}
+
+/** The merged pull requests as a changelog, for AdminChangelog (#53). Cached ten minutes. */
+export function loadChangelog(repo: ContentRepo, options?: ChangelogOptions): Promise<ChangelogData>;
 
 export interface ContentSection extends ContentFormOptions {
 	/** The tab's name, such as `Menu`. */

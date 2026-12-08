@@ -3,6 +3,7 @@
 // through propose() of F-0018. Server only.
 
 import { branchName } from './github-rules.js';
+import { SKIP_LABEL, changelog } from './changelog.js';
 import {
 	checkFields,
 	checkValues,
@@ -105,6 +106,37 @@ export async function loadProposals(repo) {
 	const open = await repo.openProposals();
 	if (open.outcome !== 'ok') return { outcome: open.outcome, proposals: [], missing: [] };
 	return { outcome: 'ok', proposals: open.proposals, missing: [] };
+}
+
+// GitHub does not change from minute to minute, and a few people look at a
+// changelog now and then. Per server instance, so at worst an instance
+// fetches once more.
+const CHANGELOG_CACHE_MS = 10 * 60 * 1000;
+const changelogCache = new Map();
+
+/**
+ * The data for AdminChangelog (#53): the merged pull requests, newest
+ * first, without those with `skipLabel`. `rest`, the description after its
+ * opening, only goes to the page with `details`.
+ */
+export async function loadChangelog(
+	repo,
+	{ skipLabel = SKIP_LABEL, max = 30, details = false, cacheMs = CHANGELOG_CACHE_MS, now = Date.now } = {}
+) {
+	if (!repo.enabled) return { outcome: 'no-key', entries: [], missing: repo.missingSettings() };
+	const key = `${repo.repo}@${repo.baseBranch}`;
+	const cached = changelogCache.get(key);
+	let changes = cached && now() - cached.at < cacheMs ? cached.changes : null;
+	if (!changes) {
+		const merged = await repo.mergedChanges();
+		if (merged.outcome !== 'ok') return { outcome: merged.outcome, entries: [], missing: [] };
+		changes = merged.changes;
+		changelogCache.set(key, { at: now(), changes });
+	}
+	const entries = changelog(changes, { skipLabel, max }).map((entry) =>
+		details ? entry : { ...entry, rest: '' }
+	);
+	return { outcome: 'ok', entries, missing: [] };
 }
 
 // Keys become branch names (`admin/<key>`) and parts of a URL.

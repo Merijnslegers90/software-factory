@@ -1,7 +1,8 @@
 import type { Component } from 'svelte';
 import type { Field } from '../content-form.js';
-import type { ContentData, ContentFormData, ProposalsData, SaveResult } from '../content-form-server.js';
+import type { ChangelogData, ContentData, ContentFormData, ProposalsData, SaveResult } from '../content-form-server.js';
 import type {
+	CHANGELOG_TEXT as ChangelogText,
 	CONTENT_TEXT as ContentText,
 	FORM_TEXT as FormText,
 	PROPOSALS_TEXT as ProposalsText
@@ -34,4 +35,15 @@ export const AdminContent: Component<{
 	formText?: DeepPartial<typeof FormText>;
 }>;
 
-export { PROPOSALS_TEXT, FORM_TEXT, CONTENT_TEXT, proposalsTodo } from './text.js';
+/** The changelog of #53: the merged pull requests, newest first. */
+export const AdminChangelog: Component<{
+	/** From loadChangelog in the page's load. */
+	data: ChangelogData;
+	/** The rest of each description behind a toggle; needs `details` in loadChangelog. Off by default. */
+	details?: boolean;
+	/** A link to each pull request on GitHub. Off by default: a private repo is out of reach for most readers. */
+	link?: boolean;
+	text?: Partial<typeof ChangelogText>;
+}>;
+
+export { PROPOSALS_TEXT, FORM_TEXT, CONTENT_TEXT, CHANGELOG_TEXT, proposalsTodo } from './text.js';

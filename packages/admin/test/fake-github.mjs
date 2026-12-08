@@ -75,9 +75,10 @@ export function fakeGitHub({ owner = 'acme', files = {} } = {}) {
 		if (method === 'GET' && path === '/pulls') {
 			const head = u.searchParams.get('head');
 			const base = u.searchParams.get('base');
+			const state = u.searchParams.get('state') ?? 'open';
 			const open = pulls.filter(
 				(p) =>
-					p.state === 'open' &&
+					p.state === state &&
 					(!head || `${owner}:${p.head.ref}` === head) &&
 					(!base || p.base.ref === base)
 			);
@@ -141,6 +142,7 @@ export function fakeGitHub({ owner = 'acme', files = {} } = {}) {
 			const pull = pulls[number - 1];
 			refs.set('main', refs.get(pull.head.ref));
 			pull.state = 'closed';
+			pull.merged_at = '2026-11-18T10:00:00Z';
 		},
 		/** Answers the next calls itself while `fn` returns a Response. */
 		answer(fn) {

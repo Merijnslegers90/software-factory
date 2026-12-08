@@ -30,6 +30,17 @@ export interface Proposal {
 	updatedAt: string;
 }
 
+/** A pull request merged into the base branch, for the changelog (#53). */
+export interface MergedChange {
+	number: number;
+	url: string;
+	title: string;
+	/** The description as written; empty when there is none. */
+	body: string;
+	mergedAt: string;
+	labels: string[];
+}
+
 type Failed = { outcome: Exclude<GitHubOutcome, 'not-found'> };
 
 export interface ContentRepoOptions {
@@ -61,6 +72,8 @@ export interface ContentRepo {
 		| Failed
 	>;
 	openProposals(): Promise<{ outcome: 'ok'; proposals: Proposal[] } | Failed>;
+	/** The pull requests merged into the base branch, most recently updated first. Read only. */
+	mergedChanges(): Promise<{ outcome: 'ok'; changes: MergedChange[] } | Failed>;
 	/**
 	 * One commit on `admin/<key>` and a pull request into the base branch, or
 	 * a commit on top of the open one. Never merges.
