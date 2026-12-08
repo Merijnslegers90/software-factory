@@ -28,10 +28,15 @@ export const FORM_TEXT: Readonly<
 	> & { errors: Readonly<Record<string, string>>; outcomes: Readonly<Record<string, string>> }
 >;
 export const CONTENT_TEXT: Readonly<Record<'sections' | 'proposal', string>>;
+export const CHANGELOG_TEXT: Readonly<
+	Record<'title' | 'intro' | 'none' | 'more' | 'open' | 'off', string> & { outcomes: Readonly<Record<string, string>> }
+>;
 export function withText<T extends object>(defaults: T, text?: Partial<T> | null): T;
 export function fill(text: string, values?: Record<string, unknown>): string;
 export function joinNames(names: string[]): string;
 export function shortDate(iso: string, locale?: string): string;
+/** `8 december 2026`. */
+export function dayDate(iso: string, locale?: string): string;
 export function isCurrent(href: string, pathname: string, base?: string): boolean;
 
 export interface NavItem {

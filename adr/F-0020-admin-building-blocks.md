@@ -75,13 +75,15 @@ built per product. The spec is issue #31.
     (what is waiting), and the parts `AdminMessage`, `AdminCard` and
     `AdminField`.
   - `@merijnslegers/admin/github/ui`: `AdminProposals` (the open pull
-    requests of F-0018), `AdminContentForm`, the form block, and
+    requests of F-0018), `AdminContentForm`, the form block,
     `AdminContent`, one Content page with a tab per section the product
-    lists (#37).
+    lists (#37), and `AdminChangelog`, what changed on the site from the
+    merged pull requests (#53).
   - `@merijnslegers/analytics/ui`: `AdminVisitors` and `AdminVisitorsSummary`
     (F-0015).
 - **A server function next to each block** prepares its data in one call
-  (`loadVisitors`, `loadVisitorsSummary`, `loadProposals`, `loadContentForm`),
+  (`loadVisitors`, `loadVisitorsSummary`, `loadProposals`, `loadContentForm`,
+  `loadChangelog`),
   and `contentFormAction` saves the form. `defineContent` gives the load and
   actions of the Content page. A page is a few lines.
 - **The form block** fills one JSON file in the repo from fields the product
@@ -136,7 +138,8 @@ built per product. The spec is issue #31.
 - `packages/admin`: the login as in F-0016 (`src/server.js`, `src/rules.js`,
   `src/password.js`, `bin/admin.js`); `src/content-form.js` and
   `src/content-form-server.js` for the form block and the Content page with
-  a tab per section (`defineContent`, `AdminContent`, #37); `src/ui/` for
+  a tab per section (`defineContent`, `AdminContent`, #37);
+  `src/changelog.js` for the text of the changelog (#53); `src/ui/` for
   the components. Tests in `test/`, including `content-form.test.mjs` and
   `ui.test.mjs`.
 - `packages/analytics`: `src/visitors.js` and `src/ui/`, tested in

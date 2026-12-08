@@ -41,6 +41,19 @@ export const PROPOSALS_TEXT = Object.freeze({
 	})
 });
 
+export const CHANGELOG_TEXT = Object.freeze({
+	title: 'Wat er veranderd is',
+	intro: 'De wijzigingen aan de site, het nieuwste bovenaan.',
+	none: 'Er is nog niets veranderd.',
+	more: 'Meer over deze wijziging',
+	open: 'Bekijk op GitHub',
+	off: 'De changelog staat uit: {missing} ontbreekt.',
+	outcomes: Object.freeze({
+		'key-refused': 'GitHub weigert de sleutel. Er is een nieuwe nodig.',
+		unavailable: 'GitHub is nu niet bereikbaar. Probeer het straks opnieuw.'
+	})
+});
+
 export const FORM_TEXT = Object.freeze({
 	save: 'Voorstel opslaan',
 	saving: 'Opslaan...',
@@ -126,6 +139,18 @@ export function shortDate(iso, locale = 'nl-NL') {
 		month: 'long',
 		hour: '2-digit',
 		minute: '2-digit',
+		timeZone: 'Europe/Amsterdam'
+	}).format(date);
+}
+
+/** A date with its year in Dutch, such as `8 december 2026`: a changelog spans years. */
+export function dayDate(iso, locale = 'nl-NL') {
+	const date = new Date(iso);
+	if (Number.isNaN(date.getTime())) return '';
+	return new Intl.DateTimeFormat(locale, {
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
 		timeZone: 'Europe/Amsterdam'
 	}).format(date);
 }

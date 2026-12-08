@@ -1,7 +1,7 @@
 {
 	"name": "@merijnslegers/admin",
-	"version": "0.8.0",
-	"description": "The admin of the software factory: the login (Supabase Auth or HTTP Basic per person), the access rules and headers, content changes through a pull request with a form block, the admin building blocks as Svelte components, and image resizing in the browser.",
+	"version": "0.9.0",
+	"description": "The admin of the software factory: the login (Supabase Auth or HTTP Basic per person), the access rules and headers, content changes through a pull request with a form block and a changelog, the admin building blocks as Svelte components, and image resizing in the browser.",
 	"license": "MIT",
 	"type": "module",
 	"bin": {
@@ -39,6 +39,10 @@
 		"./content-form-server": {
 			"types": "./src/content-form-server.d.ts",
 			"default": "./src/content-form-server.js"
+		},
+		"./changelog": {
+			"types": "./src/changelog.d.ts",
+			"default": "./src/changelog.js"
 		},
 		"./ui": {
 			"types": "./src/ui/index.d.ts",
