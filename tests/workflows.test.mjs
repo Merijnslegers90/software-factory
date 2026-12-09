@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { ROOT } from './files.mjs';
 
@@ -30,4 +32,112 @@ test('every action is pinned to a commit SHA with its version', () => {
 		.filter((u) => !PINNED.test(u.ref))
 		.map((u) => `${u.file}: ${u.ref}`);
 	assert.deepEqual(loose, []);
+});
+
+// F-0021: the step in quality.yml that asks a product with a factory package
+// for a Dependabot entry. The script is taken from the workflow as it is and
+// run with bash in a folder that stands in for the product.
+const STEP = 'Factory packages kept up to date';
+
+function stepScript() {
+	const lines = readFileSync(path.join(DIR, 'quality.yml'), 'utf8').split('\n');
+	const start = lines.findIndex((l) => l.trim() === `- name: ${STEP}`);
+	assert.ok(start >= 0, `no step "${STEP}" in quality.yml`);
+	const run = lines.findIndex((l, i) => i > start && l.trim() === 'run: |');
+	const indent = lines[run + 1].search(/\S/);
+	const body = [];
+	for (const line of lines.slice(run + 1)) {
+		if (line.trim() && line.search(/\S/) < indent) break;
+		body.push(line.slice(indent));
+	}
+	return body.join('\n');
+}
+
+function runCheck({ deps, dependabot }) {
+	const dir = mkdtempSync(path.join(tmpdir(), 'factory-check-'));
+	try {
+		writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ devDependencies: deps }));
+		if (dependabot !== undefined) {
+			mkdirSync(path.join(dir, '.github'));
+			writeFileSync(path.join(dir, '.github', 'dependabot.yml'), dependabot);
+		}
+		const result = spawnSync('bash', ['-e', '-c', stepScript()], { cwd: dir, encoding: 'utf8' });
+		return { ok: result.status === 0, out: result.stdout + result.stderr };
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+}
+
+const TEMPLATE = readFileSync(
+	path.join(ROOT, 'plugins/software-factory/skills/setup-product/templates/dependabot.yml'),
+	'utf8'
+);
+const FACTORY = { '@merijnslegers/config': '^1.0.0' };
+
+test('a product with a factory package and the template passes', () => {
+	const { ok, out } = runCheck({ deps: FACTORY, dependabot: TEMPLATE });
+	assert.ok(ok, out);
+});
+
+test('a product with a factory package and no dependabot.yml fails', () => {
+	const { ok, out } = runCheck({ deps: FACTORY });
+	assert.ok(!ok);
+	assert.match(out, /::error::No \.github\/dependabot\.yml/);
+});
+
+test('a dependabot.yml without a group for the factory packages fails', () => {
+	const actionsOnly = `version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+`;
+	const npmWithoutGroup = `version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: /
+    schedule:
+      interval: weekly
+    allow:
+      - dependency-name: '@merijnslegers/*'
+`;
+	for (const dependabot of [actionsOnly, npmWithoutGroup]) {
+		const { ok, out } = runCheck({ deps: FACTORY, dependabot });
+		assert.ok(!ok, dependabot);
+		assert.match(out, /No npm entry with a group for @merijnslegers/);
+	}
+});
+
+test('the group may be a block list, cover everything, or sit next to other entries', () => {
+	const mixed = `version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      all:
+        patterns:
+          - "*"
+`;
+	const blockList = TEMPLATE.replace("patterns: ['@merijnslegers/*']", "patterns:\n          - '@merijnslegers/*'");
+	assert.notEqual(blockList, TEMPLATE);
+	for (const dependabot of [mixed, blockList]) {
+		const { ok, out } = runCheck({ deps: FACTORY, dependabot });
+		assert.ok(ok, out);
+	}
+});
+
+test('a product without factory packages skips the check', () => {
+	const { ok, out } = runCheck({ deps: { svelte: '^5.0.0' } });
+	assert.ok(ok, out);
+	assert.match(out, /nothing to keep up to date/);
 });

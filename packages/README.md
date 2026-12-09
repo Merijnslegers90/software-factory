@@ -2,7 +2,8 @@
 
 Shared code for every product, published on npm under `@merijnslegers`. A
 project installs them like any other dependency instead of keeping its own
-copy, and Dependabot or Renovate opens a pull request for each new version.
+copy, and Dependabot opens one pull request a week with the new versions
+(F-0021).
 
 | Package                     | What it holds                                                          |
 | --------------------------- | ---------------------------------------------------------------------- |
@@ -110,7 +111,12 @@ A release is a pull request that raises the version in the package's
 every package whose version is not on npm yet. It uses npm's trusted
 publishing, so there is no npm token in GitHub.
 
-A change that can break a project raises the major version.
+A change that can break a project raises the major version, or below 1.0 the
+minor version. It also gets a heading **Coming from X** in the package's
+README, next to what it changes, saying what a project must do: `admin` has
+one for 0.6. Projects take new versions through Dependabot (F-0021), and
+`factory-review` reads every such heading between the old and the new version,
+so a step that is not written there is a step nobody takes.
 
 If npm answers `409 Conflict - Cannot publish over previously staged
 version`, that version is waiting on npmjs.com as a staged publish, and

@@ -62,6 +62,13 @@ nothing yourself: no files, no commits, no comments on GitHub.
   utility page is `noindex` and out of the sitemap. The head, sitemap and
   structured data come from `@merijnslegers/seo`, with the domain from the
   site details, never the request's domain or a variable (F-0019).
+- **A factory package update.** When the change raises a `@merijnslegers/*`
+  package, read the package's README in the new version (in
+  `node_modules/@merijnslegers/<name>/README.md` after an install, or in the
+  factory repo) and every heading "Coming from X" between the old and the new
+  version. A step the product did not take is blocking. A product with a
+  factory package and no `.github/dependabot.yml` for it is blocking too
+  (F-0021).
 - **Writing.** The way of working: no em dashes in running text, plain words,
   comments that say why. Plus the project's own writing rules in `CLAUDE.md`.
 - **The rules in `CLAUDE.md`.** Amounts and company details in their fixed

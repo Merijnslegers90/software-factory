@@ -73,3 +73,4 @@ itself.
 | [F-0018](F-0018-content-through-a-pull-request.md) | The admin changes content through a pull request                                  | accepted             |
 | [F-0019](F-0019-findability.md)              | Findability through one package                                                   | accepted             |
 | [F-0020](F-0020-admin-building-blocks.md)    | The admin from building blocks, with the login of F-0016                          | accepted             |
+| [F-0021](F-0021-factory-packages-kept-up-to-date.md) | Products keep up with the factory packages                                        | accepted             |

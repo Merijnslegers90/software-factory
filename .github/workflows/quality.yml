@@ -62,6 +62,51 @@ jobs:
           node-version: ${{ inputs.node-version }}
           cache: pnpm
 
+      # F-0021: a product that uses a factory package has Dependabot keep it up
+      # to date, so it never stays behind unnoticed. Read as text, without a
+      # YAML parser: the npm entry must have a group whose patterns cover
+      # @merijnslegers/* (or everything). tests/workflows.test.mjs runs it.
+      - name: Factory packages kept up to date
+        run: |
+          node --input-type=module <<'EOF'
+          import { existsSync, readFileSync } from 'node:fs';
+
+          const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+          const deps = { ...pkg.dependencies, ...pkg.devDependencies };
+          if (!Object.keys(deps).some((name) => name.startsWith('@merijnslegers/'))) {
+            console.log('No @merijnslegers/* package; nothing to keep up to date.');
+            process.exit(0);
+          }
+
+          const template =
+            'templates/dependabot.yml of the skill setup-product (Merijnslegers90/software-factory)';
+          const file = ['.github/dependabot.yml', '.github/dependabot.yaml'].find((f) => existsSync(f));
+          if (!file) {
+            console.log(`::error::No .github/dependabot.yml. Copy ${template}.`);
+            process.exit(1);
+          }
+
+          // One block per entry under updates, from its "- package-ecosystem" on.
+          const entries = readFileSync(file, 'utf8')
+            .replace(/\r/g, '')
+            .split(/^\s*-\s+package-ecosystem:/m)
+            .slice(1);
+          const npm = entries.find((e) => /^\s*['"]?npm['"]?\s*$/m.test(e.split('\n')[0]));
+          // The list items after "groups:", in a block list or in [ ... ].
+          const groups = npm?.split(/^\s*groups:/m)[1] ?? '';
+          const values = [...groups.matchAll(/(?:^\s*-|[[,])\s*['"]?([^\s'",\]]+)/gm)].map(
+            (m) => m[1]
+          );
+          const covered = values.some((v) => v === '@merijnslegers/*' || v === '*');
+          if (!covered) {
+            console.log(
+              `::error file=${file}::No npm entry with a group for @merijnslegers/*. See ${template}.`
+            );
+            process.exit(1);
+          }
+          console.log(`${file} keeps the factory packages up to date.`);
+          EOF
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
