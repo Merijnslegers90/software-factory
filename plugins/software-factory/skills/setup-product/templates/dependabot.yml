@@ -1,0 +1,21 @@
+# Keeps the factory packages (@merijnslegers/*) up to date (F-0021). One pull
+# request a week for all of them together. Below 1.0 a minor step may break,
+# so a range like ^0.2.0 never takes 0.3 by itself; Dependabot raises it. The
+# review reads the "Coming from" headings in the package's README. Other
+# packages are left alone on purpose. quality.yml fails without this entry.
+#
+# Translate the comments and the commit prefix to the product's language. A
+# product that already has a dependabot.yml adds the npm entry to it.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    allow:
+      - dependency-name: '@merijnslegers/*'
+    groups:
+      factory:
+        patterns: ['@merijnslegers/*']
+    commit-message:
+      prefix: 'Factory packages:'

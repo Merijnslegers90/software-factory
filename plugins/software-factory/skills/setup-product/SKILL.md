@@ -54,6 +54,10 @@ Node 22.17 or later, and `@sveltejs/adapter-vercel` in place of
   product): on push to `main` and on every pull request, calling
   `Merijnslegers90/software-factory/.github/workflows/quality.yml@v1` with
   `e2e: true`. If `package.json` has no `packageManager`, pass `pnpm-version`.
+- `.github/dependabot.yml` from `templates/dependabot.yml`, with the comments
+  and the commit prefix in the product's language: Dependabot opens one pull
+  request a week for the factory packages, and `quality.yml` fails without it
+  (F-0021). A product that already has the file gets the `npm` entry added.
 - `.claude/settings.json` with the factory's marketplace and the plugin
   `software-factory@software-factory` on, as in the factory's README.
 - `AGENTS.md`: a few lines for other agents that point to `CLAUDE.md`, the
@@ -125,7 +129,9 @@ around the site:
   `AGENTS.md` with useful content moves into `CLAUDE.md`; `AGENTS.md` then
   points to it, as in route A.
 - **`.claude/settings.json`** with the plugin, as in route A.
-- **The central CI**, as in route A.
+- **The central CI** and **`.github/dependabot.yml`**, as in route A. The
+  check in `quality.yml` asks for the file as soon as the site has a factory
+  package, which it gets in this pull request.
 - **`@merijnslegers/config` 0.x**, the version for SvelteKit 2 (F-0010), with
   its prettier, eslint and tsconfig settings. Formatting the whole repo with
   it is part of this pull request; it changes no behaviour.

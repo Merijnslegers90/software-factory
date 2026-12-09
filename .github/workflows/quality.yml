@@ -62,6 +62,70 @@ jobs:
           node-version: ${{ inputs.node-version }}
           cache: pnpm
 
+      # F-0021: a product that uses a factory package has Dependabot keep it up
+      # to date, so it never stays behind unnoticed. Read as text, without a
+      # YAML parser: the npm entry for / must have a group whose patterns
+      # cover @merijnslegers/* (or everything). tests/workflows.test.mjs runs it.
+      - name: Factory packages kept up to date
+        run: |
+          node --input-type=module <<'EOF'
+          import { existsSync, readFileSync } from 'node:fs';
+
+          const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+          const deps = { ...pkg.dependencies, ...pkg.devDependencies };
+          if (!Object.keys(deps).some((name) => name.startsWith('@merijnslegers/'))) {
+            console.log('No @merijnslegers/* package; nothing to keep up to date.');
+            process.exit(0);
+          }
+
+          const template =
+            'templates/dependabot.yml of the skill setup-product (Merijnslegers90/software-factory)';
+          const file = ['.github/dependabot.yml', '.github/dependabot.yaml'].find((f) => existsSync(f));
+          if (!file) {
+            console.log(`::error::No .github/dependabot.yml. Copy ${template}.`);
+            process.exit(1);
+          }
+
+          // One block per entry under updates, from its "- package-ecosystem"
+          // on, without comments. Only the npm entry for the root counts (a
+          // Sanity studio has its own), and only the values under "patterns",
+          // not those under "exclude-patterns".
+          const unquote = (v) => v.trim().replace(/^['"]|['"]$/g, '');
+          const entries = readFileSync(file, 'utf8')
+            .replace(/\r/g, '')
+            .replace(/(^|\s)#.*$/gm, '')
+            .split(/^\s*-\s+package-ecosystem:/m)
+            .slice(1)
+            .map((block) => block.split('\n'));
+          const covered = entries.some((lines) => {
+            if (unquote(lines[0]) !== 'npm') return false;
+            const dir = lines.map((l) => /^\s*directory:\s*(.+)$/.exec(l)?.[1]).find(Boolean);
+            if (!dir || unquote(dir).replace(/\/+$/, '') !== '') return false;
+            const values = [];
+            lines.forEach((line, i) => {
+              const m = /^\s*patterns:\s*(.*)$/.exec(line);
+              if (!m) return;
+              if (m[1].startsWith('[')) {
+                values.push(...m[1].replace(/[[\]]/g, '').split(',').map(unquote));
+                return;
+              }
+              for (const next of lines.slice(i + 1)) {
+                const item = /^\s*-\s*(.+)$/.exec(next);
+                if (!item) break;
+                values.push(unquote(item[1]));
+              }
+            });
+            return values.some((v) => v === '@merijnslegers/*' || v === '*');
+          });
+          if (!covered) {
+            console.log(
+              `::error file=${file}::No npm entry with a group for @merijnslegers/*. See ${template}.`
+            );
+            process.exit(1);
+          }
+          console.log(`${file} keeps the factory packages up to date.`);
+          EOF
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
