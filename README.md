@@ -123,8 +123,9 @@ factory decisions and the project's own `docs/adr/`.
 ## Versions
 
 The workflow is called on a major version (`@v1`). A change that can break a
-project becomes `v2`; everything else moves along under `v1`. The plugin
-follows `main`.
+project becomes `v2`; everything else moves along under `v1`. A new check
+stays on `v1` when every product passes it first: the products get what it
+asks, and only then does `v1` move (F-0021). The plugin follows `main`.
 
 Every change to the workflow also gets a fixed version that never moves, such
 as `v1.1.0`: the minor number for a change in what it does, the last number

@@ -65,7 +65,8 @@ nothing yourself: no files, no commits, no comments on GitHub.
 - **A factory package update.** When the change raises a `@merijnslegers/*`
   package, read the package's README in the new version (in
   `node_modules/@merijnslegers/<name>/README.md` after an install, or in the
-  factory repo) and every heading "Coming from X" between the old and the new
+  factory repo) and every line or heading starting with "Coming from X"
+  between the old and the new
   version. A step the product did not take is blocking. A product with a
   factory package and no `.github/dependabot.yml` for it is blocking too
   (F-0021).

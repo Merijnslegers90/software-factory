@@ -64,8 +64,8 @@ jobs:
 
       # F-0021: a product that uses a factory package has Dependabot keep it up
       # to date, so it never stays behind unnoticed. Read as text, without a
-      # YAML parser: the npm entry must have a group whose patterns cover
-      # @merijnslegers/* (or everything). tests/workflows.test.mjs runs it.
+      # YAML parser: the npm entry for / must have a group whose patterns
+      # cover @merijnslegers/* (or everything). tests/workflows.test.mjs runs it.
       - name: Factory packages kept up to date
         run: |
           node --input-type=module <<'EOF'
@@ -86,18 +86,37 @@ jobs:
             process.exit(1);
           }
 
-          // One block per entry under updates, from its "- package-ecosystem" on.
+          // One block per entry under updates, from its "- package-ecosystem"
+          // on, without comments. Only the npm entry for the root counts (a
+          // Sanity studio has its own), and only the values under "patterns",
+          // not those under "exclude-patterns".
+          const unquote = (v) => v.trim().replace(/^['"]|['"]$/g, '');
           const entries = readFileSync(file, 'utf8')
             .replace(/\r/g, '')
+            .replace(/(^|\s)#.*$/gm, '')
             .split(/^\s*-\s+package-ecosystem:/m)
-            .slice(1);
-          const npm = entries.find((e) => /^\s*['"]?npm['"]?\s*$/m.test(e.split('\n')[0]));
-          // The list items after "groups:", in a block list or in [ ... ].
-          const groups = npm?.split(/^\s*groups:/m)[1] ?? '';
-          const values = [...groups.matchAll(/(?:^\s*-|[[,])\s*['"]?([^\s'",\]]+)/gm)].map(
-            (m) => m[1]
-          );
-          const covered = values.some((v) => v === '@merijnslegers/*' || v === '*');
+            .slice(1)
+            .map((block) => block.split('\n'));
+          const covered = entries.some((lines) => {
+            if (unquote(lines[0]) !== 'npm') return false;
+            const dir = lines.map((l) => /^\s*directory:\s*(.+)$/.exec(l)?.[1]).find(Boolean);
+            if (!dir || unquote(dir).replace(/\/+$/, '') !== '') return false;
+            const values = [];
+            lines.forEach((line, i) => {
+              const m = /^\s*patterns:\s*(.*)$/.exec(line);
+              if (!m) return;
+              if (m[1].startsWith('[')) {
+                values.push(...m[1].replace(/[[\]]/g, '').split(',').map(unquote));
+                return;
+              }
+              for (const next of lines.slice(i + 1)) {
+                const item = /^\s*-\s*(.+)$/.exec(next);
+                if (!item) break;
+                values.push(unquote(item[1]));
+              }
+            });
+            return values.some((v) => v === '@merijnslegers/*' || v === '*');
+          });
           if (!covered) {
             console.log(
               `::error file=${file}::No npm entry with a group for @merijnslegers/*. See ${template}.`

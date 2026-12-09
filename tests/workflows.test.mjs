@@ -105,14 +105,21 @@ updates:
     allow:
       - dependency-name: '@merijnslegers/*'
 `;
-	for (const dependabot of [actionsOnly, npmWithoutGroup]) {
+	const studioOnly = TEMPLATE.replace('directory: /', 'directory: /studio');
+	const excluded = TEMPLATE.replace(
+		"patterns: ['@merijnslegers/*']",
+		"patterns: ['svelte*']\n        exclude-patterns: ['@merijnslegers/*']"
+	);
+	assert.notEqual(studioOnly, TEMPLATE);
+	assert.notEqual(excluded, TEMPLATE);
+	for (const dependabot of [actionsOnly, npmWithoutGroup, studioOnly, excluded]) {
 		const { ok, out } = runCheck({ deps: FACTORY, dependabot });
 		assert.ok(!ok, dependabot);
 		assert.match(out, /No npm entry with a group for @merijnslegers/);
 	}
 });
 
-test('the group may be a block list, cover everything, or sit next to other entries', () => {
+test('the group may be a block list, cover everything, or sit next to other entries and comments', () => {
 	const mixed = `version: 2
 updates:
   - package-ecosystem: github-actions
@@ -130,7 +137,13 @@ updates:
 `;
 	const blockList = TEMPLATE.replace("patterns: ['@merijnslegers/*']", "patterns:\n          - '@merijnslegers/*'");
 	assert.notEqual(blockList, TEMPLATE);
-	for (const dependabot of [mixed, blockList]) {
+	// A studio entry before the root one (add-sanity), and comments on the lines.
+	const studioFirst = TEMPLATE.replace(
+		'updates:\n',
+		"updates:\n  - package-ecosystem: npm\n    directory: /studio\n    schedule:\n      interval: weekly\n"
+	).replace('package-ecosystem: npm\n    directory: /\n', "package-ecosystem: 'npm' # factory\n    directory: '/' # root\n");
+	assert.equal(studioFirst.match(/package-ecosystem/g).length, 2);
+	for (const dependabot of [mixed, blockList, studioFirst]) {
 		const { ok, out } = runCheck({ deps: FACTORY, dependabot });
 		assert.ok(ok, out);
 	}

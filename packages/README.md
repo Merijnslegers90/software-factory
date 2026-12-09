@@ -112,10 +112,10 @@ every package whose version is not on npm yet. It uses npm's trusted
 publishing, so there is no npm token in GitHub.
 
 A change that can break a project raises the major version, or below 1.0 the
-minor version. It also gets a heading **Coming from X** in the package's
-README, next to what it changes, saying what a project must do: `admin` has
+minor version. It also gets a line or heading starting with **Coming from X**
+in the package's README, next to what it changes, saying what a project must do: `admin` has
 one for 0.6. Projects take new versions through Dependabot (F-0021), and
-`factory-review` reads every such heading between the old and the new version,
+`factory-review` reads every such line between the old and the new version,
 so a step that is not written there is a step nobody takes.
 
 If npm answers `409 Conflict - Cannot publish over previously staged

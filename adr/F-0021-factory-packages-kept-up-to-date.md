@@ -21,12 +21,13 @@ spec is issue #55.
   together. The template is in the skill `setup-product`. Other packages are
   not part of this decision.
 - **`quality.yml` fails** when a product with a `@merijnslegers/*` package has
-  no such entry (F-0007). It reads the npm entry for a group whose patterns
-  cover `@merijnslegers/*`, not for an exact copy of the template.
-- **A version that can break a product** gets a heading "Coming from X" in the
-  package's README, saying what a product must change. `factory-review` reads
-  every such heading between the old and the new version when a pull request
-  raises a package, and a step the product left out is blocking.
+  no such entry (F-0007). It reads the npm entry for the root for a group
+  whose patterns cover `@merijnslegers/*`, not for an exact copy of the template.
+- **A version that can break a product** gets a line or heading starting with
+  "Coming from X" in the package's README, saying what a product must change.
+  `factory-review` reads every such line between the old and the new version
+  when a pull request raises a package, and a step the product left out is
+  blocking.
 - **A new check in `quality.yml` stays on `v1`** when every product passes it
   before `v1` moves: first each product gets what the check asks, then `v1`
   moves. Such a check breaks no product, so F-0007 does not ask for `@v2`. A
@@ -37,13 +38,13 @@ spec is issue #55.
 - Each product gets at most one pull request a week for the factory packages.
   It goes through the loop like any other: CI, the review, the preview and the
   owner. A dependency update is a small fix (way of working), unless a "Coming
-  from" heading asks for a change in behaviour.
+  from" line asks for a change in behaviour.
 - A product without the file cannot merge anything until it has it. That is
   on purpose: a product that stands still is exactly the one that falls
   behind.
-- A breaking release without a "Coming from" heading is a mistake in that
+- A breaking release without a "Coming from" line is a mistake in that
   release; the review cannot catch what was never written. It is fixed with
-  the heading in a new version.
+  the line in a new version.
 - Svelte, Kit, Tailwind and the other packages are not kept up to date by
   this; that would be a decision of its own.
 
